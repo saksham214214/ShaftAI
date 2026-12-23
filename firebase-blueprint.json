@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and personalization context",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google account or profile",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User Google email address",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile photo URL",
+          "maxLength": 500
+        },
+        "bio": {
+          "type": "string",
+          "description": "User-provided personal context, interests, hardware setup, and preferences",
+          "maxLength": 1000
+        },
+        "homeAddress": {
+          "type": "string",
+          "description": "User home address or city for maps and directions",
+          "maxLength": 300
+        },
+        "preferredVoice": {
+          "type": "string",
+          "description": "Preferred Gemini Live / TTS voice name",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A saved conversation thread belonging to a signed-in user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short session title",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "description": "Primary mode used in this chat",
+          "enum": ["chat", "search", "research", "maps", "arduino", "studio", "visual", "audio"]
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages in this session"
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Preview snippet of the latest message",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session started"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest activity"
+        }
+      },
+      "required": ["userId", "title", "mode", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message within a saved user chat session",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Parent chat session ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Message author role",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown message body",
+          "maxLength": 32000
+        },
+        "mode": {
+          "type": "string",
+          "description": "Capability mode used for this message",
+          "enum": ["chat", "search", "research", "maps", "arduino", "studio", "visual", "audio"]
+        },
+        "sources": {
+          "type": "array",
+          "description": "Grounding web or maps links attached to this message"
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "Optional interactive creative artifact type",
+          "enum": ["none", "code_preview", "svg_art", "motion_scene", "arduino_sketch", "audio_tts"]
+        },
+        "artifactTitle": {
+          "type": "string",
+          "description": "Title of the interactive artifact",
+          "maxLength": 140
+        },
+        "artifactCode": {
+          "type": "string",
+          "description": "Source code or SVG markup for interactive preview",
+          "maxLength": 64000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was saved"
+        }
+      },
+      "required": ["userId", "chatId", "role", "content", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and personal context"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User-owned chat sessions"
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a specific user chat session"
+    }
+  }
+}
